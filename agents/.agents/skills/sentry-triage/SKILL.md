@@ -62,7 +62,7 @@ git worktree add --detach <main>/../<main-dirname>-triage-<id> $sha
 ~/.agents/bin/terminal.sh hand-off review <that path> triage-<id> <claude|codex|pi> "/sentry-triage <issue ID or URL>" $sha
 ```
 
-Pass any user instruction on in the prompt. Tell the user the workspace and agent name, and that exiting the session removes the worktree and closes the workspace, unless it holds uncommitted changes or HEAD has moved off `$sha`. Then stop. Completion criterion: `~/.agents/bin/terminal.sh pane-state <agent-pane>` exits 0 and `pgrep -f watch_pr_session` finds the watcher. `hand-off` prints `<workspace-or-tab>\t<agent-pane>`, and `<agent-pane>` is the second field.
+Pass any user instruction on in the prompt. Tell the user the workspace and agent name, and that exiting the session removes the worktree and closes the workspace or tab, unless it holds uncommitted changes or HEAD has moved off `$sha`. Then stop. Completion criterion: `~/.agents/bin/terminal.sh pane-state <agent-pane>` exits 0 and `pgrep -f watch_pr_session` finds the watcher. `hand-off` prints `<workspace-or-tab>\t<agent-pane>`, and `<agent-pane>` is the second field.
 
 ### 2. Locate the code
 

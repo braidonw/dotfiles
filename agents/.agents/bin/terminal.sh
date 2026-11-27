@@ -3,11 +3,12 @@
 # Usage: terminal.sh <subcommand> [args...]
 #   backend                                            prints herdr, rex or none
 #   hand-off review|branch|tab <dir> <name> <kind> <prompt> [watcher args...]
-#                                                      starts an agent in a new workspace or tab and a detached
-#                                                      cleanup watcher; prints "<workspace-or-tab>\t<agent-pane>"
+#                                                      starts an agent and a detached cleanup watcher; prints
+#                                                      "<workspace-or-tab>\t<agent-pane>". herdr opens a workspace for
+#                                                      review and branch. Rex opens a tab in its shared worktrees session
 #   split-beside <label> <dir> [--keep-open] -- <cmd...>   splits right of the caller; prints the pane id
-#   tab-beside <label> <dir> -- <cmd...>               opens an unfocused tab in the caller's workspace that closes
-#                                                      when the command exits; prints the pane id
+#   open-beside <label> <dir> -- <cmd...>              runs the command unfocused until it exits, in a herdr tab in the
+#                                                      caller's workspace or a Rex split right of the caller; prints the pane id
 #   labelled-panes <label>                             panes in the caller's tab with that label, minus the caller
 #   pane-state <pane>                                  exit 0 running, 1 exited, 2 lookup failed
 #   pane-tail <pane> <lines>
@@ -83,6 +84,15 @@ rex_session_in() {
   return 0
 }
 
+worktrees_session_file=${XDG_STATE_HOME:-$HOME/.local/state}/agents/rex-worktrees-session
+
+# Found by saved id, since labels do not last
+rex_worktrees_session() {
+  local id
+  id=$(cat "$worktrees_session_file" 2>/dev/null) || return 0
+  rx ls --json | jq -r --arg id "$id" '.sessions[] | select(.session_id == $id) | .session_id'
+}
+
 hand_off() {
   [[ $# -ge 5 ]] || usage
   local mode=$1 dir=$2 name=$3 kind=$4 prompt=$5 common main out ws pane session
@@ -116,23 +126,21 @@ hand_off() {
       if [[ $mode == tab ]]; then
         session=$(rex_session_in "$dir")
         [[ -n $session ]] || session=$REX_SESSION
+      else
+        session=$(rex_worktrees_session)
+      fi
+      if [[ -n $session ]]; then
         out=$(rx window new -s "$session" "$name" -c "$dir" --focus=false --json -- "$kind" "$prompt") || exit 1
         ws=$(jq -r '.window_id // empty' <<<"$out")
+        pane=$(jq -r '.block_ids[0] // empty' <<<"$out")
       else
-        out=$(rx new "$name" -c "$dir" --window Terminal --json) || exit 1
-        session=$(jq -r '.session_id // empty' <<<"$out")
-        [[ -n $session && $session != null ]] || exit 1
-        out=$(rx window new -s "$session" "$name" -c "$dir" --focus=false --json -- "$kind" "$prompt") || {
-          rx kill "$session" >/dev/null 2>&1
-          exit 1
-        }
-        ws=$session
+        out=$(rx new worktrees -c "$dir" --window "$name" --json -- "$kind" "$prompt") || exit 1
+        ws=$(jq -r '.initial_windows[0].window_id // empty' <<<"$out")
+        pane=$(jq -r '.initial_windows[0].block_ids[0] // empty' <<<"$out")
+        mkdir -p "$(dirname "$worktrees_session_file")" || exit 1
+        jq -r '.session_id' <<<"$out" >"$worktrees_session_file"
       fi
-      pane=$(jq -r '.block_ids[0] // empty' <<<"$out")
-      if [[ -z $ws || $ws == null || -z $pane || $pane == null ]]; then
-        [[ $mode == tab ]] || rx kill "$session" >/dev/null 2>&1
-        exit 1
-      fi
+      [[ -n $ws && -n $pane ]] || exit 1
       ;;
   esac
 
@@ -175,7 +183,7 @@ split_beside() {
   esac
 }
 
-tab_beside() {
+open_beside() {
   [[ $# -ge 4 && $3 == -- ]] || usage
   local label=$1 dir=$2 ws out pane cmd
   shift 3
@@ -195,7 +203,8 @@ tab_beside() {
       echo "$pane"
       ;;
     rex)
-      rx window new -s "$REX_SESSION" "$label" -c "$dir" --focus=false --json -- "$@" | jq -er '.block_ids[0]'
+      rx split -s "$REX_SESSION" -b "$REX_BLOCK" --split=right --label "$label" --focus=false -c "$dir" --json -- "$@" |
+        jq -er '.block_ids[0]'
       ;;
   esac
 }
@@ -319,11 +328,24 @@ notify() {
 
 close_workspace() {
   [[ $# -eq 1 ]] || usage
+  local session
   resolve_backend
 
   case $backend in
     herdr) herdr workspace close "$1" >/dev/null 2>&1 ;;
-    rex) rx kill "$1" >/dev/null 2>&1 ;;
+    rex)
+      # A hand-off's workspace is its window in the shared session
+      case $1 in
+        window:*)
+          rx window close "$1" >/dev/null 2>&1
+          session=$(rex_worktrees_session)
+          if [[ -n $session && $(rx window ls -s "$session" --json | jq '.windows | length') == 0 ]]; then
+            rx kill "$session" >/dev/null 2>&1
+          fi
+          ;;
+        *) rx kill "$1" >/dev/null 2>&1 ;;
+      esac
+      ;;
   esac
   return 0
 }
@@ -347,7 +369,7 @@ case $sub in
   backend) detect_backend ;;
   hand-off) hand_off "$@" ;;
   split-beside) split_beside "$@" ;;
-  tab-beside) tab_beside "$@" ;;
+  open-beside) open_beside "$@" ;;
   labelled-panes) labelled_panes "$@" ;;
   pane-state) pane_state "$@" ;;
   pane-tail) pane_tail "$@" ;;

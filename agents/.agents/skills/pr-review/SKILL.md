@@ -89,7 +89,7 @@ Read the PR's head commit first: `gh pr view <number> --json headRefOid,url`.
    ```bash
    ~/.agents/bin/pr-agent.sh review <repo-dir> <number> --kind <claude|codex|pi> --note "<instruction>"
    ```
-2. The script fetches the PR head into a new detached worktree named `<checkout>-review-pr-<number>` beside the main checkout. It opens that path as a workspace (a Rex session in Rex), starts the agent on `/pr-review <url>` with the note appended, starts the cleanup watcher detached so it outlives this session, and prints `<workspace-or-tab>\t<agent-pane>`. On a non-zero exit, stop and relay its stderr to the user. An existing worktree at that path, from an open or kept review, is one cause.
+2. The script fetches the PR head into a new detached worktree named `<checkout>-review-pr-<number>` beside the main checkout. It opens that path as a workspace (in Rex, a tab in the shared `worktrees` session), starts the agent on `/pr-review <url>` with the note appended, starts the cleanup watcher detached so it outlives this session, and prints `<workspace-or-tab>\t<agent-pane>`. On a non-zero exit, stop and relay its stderr to the user. An existing worktree at that path, from an open or kept review, is one cause.
 3. When the review agent exits or its pane closes, the watcher stops any worktree preview and deletes its volumes, removes the worktree, then closes the workspace. It keeps everything, and raises a notification, when the worktree has uncommitted changes or its HEAD has moved off `headRefOid`.
 4. Tell the user the workspace label and agent name, and that exiting the review session cleans up both, unless they leave changes or commits in the worktree.
 
