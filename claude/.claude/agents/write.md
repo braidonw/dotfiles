@@ -1,7 +1,7 @@
 ---
 name: write
 description: "Drafts prose that humans read: PR descriptions, handovers and docs. Use when the main session has the facts and needs the text written. Not for Linear tickets or other agent-facing briefs; those go to `brief`. Returns the draft only; the main session checks it and publishes."
-model: claude-fable-5-2
+model: claude-opus-5-5
 effort: high
 ---
 

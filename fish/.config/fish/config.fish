@@ -45,7 +45,6 @@ alias ld lazydocker
 alias cc claude
 alias zed zed-preview
 alias ccu "claude --settings ~/.claude/settings-opus-ultra.json"
-alias ccf "claude --settings ~/.claude/settings-fable-high.json"
 
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.

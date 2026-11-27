@@ -4,7 +4,7 @@ The main session runs on the strongest model available and should spend its effo
 
 - **`chore`** (Sonnet 5.5, low effort). Mechanical, fully-specified work: renames, repetitive multi-site edits, fixture updates, formatting.
 - **`implement`** (Opus 5.5, high effort). Implementation of an agreed plan: write the code and tests, run them, report back. This is the default for all coding work.
-- **`write`** (Fable 5.2, high effort). Drafts prose for humans to read: PR descriptions, handovers and docs. Returns the text and publishes nothing.
+- **`write`** (Opus 5.5, high effort). Drafts prose for humans to read: PR descriptions, handovers and docs. Returns the text and publishes nothing.
 - **`brief`** (Opus 5.5, high effort). Drafts text for agents to act on: Linear issue bodies, specs, tickets and triage briefs. Returns the text and publishes nothing.
 - **`review`** (strongest setting, high effort). Fresh-context reviewer. Runs the `code-review` skill against a fixed point, or the `plan-review` skill against a plan, and reports back. Read-only.
 
