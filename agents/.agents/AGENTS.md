@@ -91,7 +91,7 @@ Whenever you write a PR description for me, load the `pr-description` skill and 
 
 # Worktrees
 
-Never create a git worktree unless I explicitly ask for one. Work on a branch in the checkout the session started in.
+Create a git worktree when the work would otherwise share a checkout with another session or with uncommitted work in progress. Otherwise work on a branch in the checkout the session started in. Put it beside the main checkout as `~/Developer/code-<ticket-or-topic>` (for example `code-product-1538`), on a branch made from a fresh `origin/main`. Never remove a worktree you did not create in this session. `~/.agents/bin/worktree-sweep.sh` removes unused ones, and `--dry-run` lists what it would remove and why it keeps the rest.
 
 Background jobs enforce worktree isolation for edits. When that forces a worktree, finish by committing to a normally named branch and removing the worktree with `git worktree remove`, which keeps the branch. Report the branch name so I can check it out in my main checkout.
 
