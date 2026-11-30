@@ -1,14 +1,14 @@
 ---
 name: stacked-delivery
-description: "Workflow for large pieces of work (anticipated diff roughly 15+ changed files or 1,500+ LOC, or multi-session tasks): build everything on a single wip/ branch, run the code-review skill from a fresh context and fix findings until a clean pass, then split the result into a stack of branches of ~10 changed files each that each pass CI independently, and hand over a description document for the user to create the PRs from. Use this at the START of any large work item (to set up the wip branch) and again at DELIVERY time (review loop + split). Also triggers when the user says 'stacked PRs', 'split this branch/PR up', 'wip branch workflow', or asks to make a big diff reviewable. Do NOT use for ordinary small-to-medium tasks that fit in one reviewable PR — those follow the normal workflow. NEVER pushes or creates PRs; the user does that themselves."
+description: "Workflow for any work whose anticipated diff exceeds one branch (roughly 300+ changed lines or 10+ changed files, or multi-session tasks): build everything on a single wip/ branch, run the code-review skill from a fresh context and fix findings until a clean pass, then split the result into a gh stack of branches of at most ~300 lines and ~10 files each that each pass CI independently, and hand over a description document for the user to submit the PRs from. Use this at the START of the work item (to set up the wip branch) and again at DELIVERY time (review loop + split). Also triggers when the user says 'stacked PRs', 'split this branch/PR up', 'wip branch workflow', or asks to make a diff reviewable. Do NOT use for small tasks that fit in one branch under both caps. Those follow the normal workflow. NEVER pushes or creates PRs; the user does that themselves."
 ---
 
 # Stacked delivery: wip branch -> review loop -> stacked branches
 
 The goal is reviewability: a large work item is built in one place, made
 correct via independent review, then re-cut into a stack of branches a human
-can actually review (~10 changed files each). Nothing is ever pushed and no PRs are
-created — the user reviews everything locally and creates PRs themselves.
+can actually review (at most ~300 lines and ~10 files each). Nothing is ever pushed and no PRs are
+created. The user reviews everything locally and submits the stack themselves.
 
 ## Phase A — Build on a single wip branch
 
@@ -45,20 +45,11 @@ can overrule.
 Only after a clean review pass. Keep the wip branch untouched as the
 reference (never delete it; the split is validated against it).
 
-**Sizing**: changed file count is the primary bound, because a reviewer feels
-the number of places they have to hold in their head more than the number of
-lines. ~10 changed files per branch is the target, stretching to ~15 when
-logical cohesion demands it. ~1,500 LOC of diff is the secondary bound; treat
-it as a sanity check on the file count rather than a target of its own.
+**Sizing**: every branch has two caps, ~300 changed lines and ~10 changed files. Split when a branch would pass either one, whichever comes first. Lines are additions plus deletions across everything a reviewer reads, tests included. Generated files (`structure.sql`, lockfiles, snapshots) don't count. Measure with `git diff --numstat <base>...<branch>`.
 
-Neither is a hard rule, and logical cohesion wins over both: a 1,900-LOC branch
-that is one coherent layer beats two 950-LOC branches that split a concept in
-half. When the two bounds disagree, follow the file count. A branch of 8 files
-and 1,800 lines is usually fine, while one of 25 small files is a long scroll
-however few lines it carries.
+The caps are rough, not exact. Go over one only when no split leaves both halves building and coherent, such as a single migration with its schema, and say why in that branch's handover section. Never split a concept in half just to hit the number. Find a different seam instead.
 
-If the whole work item is under ~15 files, skip the split. One branch is fine;
-say so and stop after Phase D's description doc.
+If the whole work item is under both caps, skip the split. One branch is fine; say so and stop after Phase D's description doc.
 
 **Ordering**: each branch must build and pass CI on its own, so order by
 dependency. The natural layering here is usually:
@@ -76,6 +67,9 @@ dependency. The natural layering here is usually:
 - Bring code over with `git checkout wip/<slug> -- <paths>` (or cherry-pick
   when commits already align), then commit. Partial-file splits are allowed
   when a file spans layers, but prefer whole files.
+- Register the stack locally with `gh stack init <branch-1> <branch-2> ...`
+  (bottom to top). It adopts the existing branches and touches nothing remote.
+  Use `gh stack rebase` to restack if a lower branch changes.
 - After the last branch, verify completeness:
   `git diff <last-branch> wip/<slug>` must be empty (or explainably empty —
   e.g. scaffold tests that exist only in the stack).
@@ -113,13 +107,15 @@ final message. It contains:
 4. **Review residue**. Findings that were rejected during
    triage (with the one-line reason), so the user can overrule.
 
+End the doc with the one command the user runs to publish: `gh stack submit`.
+
 Save the doc outside the repo working tree (scratchpad or the session
 directory) so it can't be committed accidentally.
 
 ## Hard rules
 
-- **Never `git push`. Never create PRs.** The user reviews locally and
-  creates the PRs themselves — including for the wip branch.
+- **Never `git push`, `gh stack push` or `gh stack submit`. Never create PRs.**
+  The user reviews locally and submits the stack themselves, including the wip branch.
 - Never delete the wip branch; it's the reference the split is checked
   against and the fallback if the split goes wrong.
 - Don't start Phase C before a clean (or user-accepted) Phase B pass —
