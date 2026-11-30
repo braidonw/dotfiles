@@ -108,7 +108,11 @@ final message. It contains:
 4. **Review residue**. Findings that were rejected during
    triage (with the one-line reason), so the user can overrule.
 
-End the doc with the one command the user runs to publish: `gh stack submit`.
+Beside the doc, write one PR file per branch in the format the `open-prs`
+skill defines, holding the branch, base, title and that branch's PR
+description.
+
+End the doc with the one step the user takes to publish: run `/open-prs`.
 
 Save the doc outside the repo working tree (scratchpad or the session
 directory) so it can't be committed accidentally.
@@ -116,7 +120,7 @@ directory) so it can't be committed accidentally.
 ## Hard rules
 
 - **Never `git push`, `gh stack push` or `gh stack submit`. Never create PRs.**
-  The user reviews locally and submits the stack themselves, including the wip branch.
+  The user reviews locally, publishes the stack through `/open-prs` and pushes the wip branch themselves.
 - Never delete the wip branch; it's the reference the split is checked
   against and the fallback if the split goes wrong.
 - Don't start Phase C before a clean (or user-accepted) Phase B pass —
