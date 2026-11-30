@@ -10,6 +10,8 @@ A PR description is the reviewer's way in. It tells them what problem the change
 ```markdown
 PRODUCT-123
 
+<stacked PRs only: Stack: paragraph>
+
 <one or two sentences: the problem, then what the change does about it>
 
 <optional: one visual>
@@ -25,19 +27,31 @@ Screenshots:
 | Page | Desktop | Mobile |
 | --- | --- | --- |
 | <page in domain words> | [drop <file name>] | [drop <file name>] |
-
-Notes: <where to start reviewing, known follow-ups, what is deliberately out of scope>
 ```
 
 - The ticket line appears only when there is a ticket. Take it from the branch name or the conversation.
 - `What changed:` bullets are one line each and describe behaviour in plain terms.
 - `Screenshots:` appears only when `ui-check` captured pages. See _Screenshots_.
+- `Stack:` appears only on a PR that is part of a stack. See _Stacked PRs_.
+- Nothing follows the template. There is no notes section. Review order, mechanism, follow-ups and out-of-scope lists stay out. When the user needs to know something the reviewer does not, such as a named reviewer or a rollout step, say it in the reply to the user.
 
 Skip all preamble and keep prose brief. Use the domain vocabulary from this repo's glossary, located per `~/.agents/skills/setup-braidon-skills/locate.md`.
 
 Name things by what they do, never by where they live. File paths, module names, function names and line numbers stay out, and nothing gets backticks. The diff already carries those identifiers, and prose that repeats them goes stale on the next rename. Leave out test-plan sections, exhaustive change lists and attribution footers.
 
-When the change needs a paragraph of mechanism to review safely, say so in `Notes:` and let the reviewer ask. Depth belongs in the review conversation.
+Depth belongs in the review conversation. Leave mechanism out and let the reviewer ask.
+
+## Stacked PRs
+
+GitHub's stack view already lists the PRs and links between them. What a reviewer of one small PR lacks is why the whole stack exists. Every PR in a stack opens with a `Stack:` paragraph:
+
+```markdown
+Stack: <one or two sentences: the overall problem and the end state the whole stack reaches>. Part <N> of <M>. <one sentence: what this PR adds, and what the other parts add>.
+```
+
+- The first one or two sentences are identical in every PR of the stack. Write them once and reuse them.
+- Only the last sentence changes per PR. Name the other parts by what they do, not by branch or PR number.
+- The rest of the description covers this PR alone.
 
 ## Visual
 
@@ -120,4 +134,4 @@ The reply to the user names the screenshot folder and says to drag each file ont
 
 ## Merge danger
 
-When the change is a one-way door, add one sentence to `Notes:` naming it and its blast radius. A one-way door is a change a revert cannot undo: a migration that drops or rewrites data, a backfill, a destructive operation, a change to a public API or webhook contract, or a message already sent to an external party. Skip the sentence for two-way doors, since a cheap revert is the default and needs no mention.
+When the change is a one-way door, end the opening paragraph with one sentence naming it and its blast radius. A one-way door is a change a revert cannot undo: a migration that drops or rewrites data, a backfill, a destructive operation, a change to a public API or webhook contract, or a message already sent to an external party. Skip the sentence for two-way doors, since a cheap revert is the default and needs no mention.
