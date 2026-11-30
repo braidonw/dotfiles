@@ -10,6 +10,8 @@ from urllib.parse import quote, urlencode
 # GitHub rejects request lines much past 8 KB
 MAX_URL_CHARS = 8000
 
+REPO_DEFAULTS = {"supersimplesuper/code": {"assignees": "braidonw"}}
+
 
 def parse(path):
     text = Path(path).read_text()
@@ -34,13 +36,15 @@ def repo_slug():
 def main(paths):
     if not paths:
         sys.exit("usage: open_pr_tabs.py <pr-file>... (bottom of the stack first)")
-    base_url = f"https://github.com/{repo_slug()}/compare/"
+    slug = repo_slug()
+    base_url = f"https://github.com/{slug}/compare/"
+    defaults = REPO_DEFAULTS.get(slug, {})
     prs = [parse(p) + (p,) for p in paths]
     for fields, body, path in prs:
         compare = f"{quote(fields['base'], safe='/')}...{quote(fields['branch'], safe='/')}"
-        url = f"{base_url}{compare}?{urlencode({'quick_pull': 1, 'title': fields['title'], 'body': body})}"
+        url = f"{base_url}{compare}?{urlencode({'quick_pull': 1, **defaults, 'title': fields['title'], 'body': body})}"
         if len(url) > MAX_URL_CHARS:
-            url = f"{base_url}{compare}?{urlencode({'quick_pull': 1, 'title': fields['title']})}"
+            url = f"{base_url}{compare}?{urlencode({'quick_pull': 1, **defaults, 'title': fields['title']})}"
             print(f"title only, body too long: {fields['branch']} <- {path}")
         else:
             print(f"opened: {fields['branch']} -> {fields['base']}")
