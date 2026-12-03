@@ -41,6 +41,11 @@ usage() {
   exit 2
 }
 
+# Rex sets only REX_BLOCK in a pane
+if [[ -z ${REX_SESSION:-} && -n ${REX_BLOCK:-} ]]; then
+  REX_SESSION=$(rex --autostart=false whoami --json 2>/dev/null | jq -r '.session_id // empty')
+fi
+
 detect_backend() {
   if [[ ${HERDR_ENV:-} == 1 ]]; then
     echo herdr
