@@ -1,6 +1,6 @@
 # Comment style
 
-How the user writes a review comment. Step 5 drafts every comment against this file, because the comments are posted under the user's name.
+How the user writes a review comment. Step 5 drafts every comment against this file, because the user posts them under their own name.
 
 ## Rules
 
@@ -21,7 +21,7 @@ A longer comment is for a mechanism the author cannot see from the line: a state
 
 ## Review body
 
-The review body holds the approach-level concern, in two to four sentences. "What are we trying to do here?", a naming scheme that will cause confusion later, or a simpler shape for the whole change. Approach concerns tied to one line can sit inline instead. The approval or changes-requested state, and any one-line approval, are the user's to write at `:submit`.
+The review body holds the approach-level concern, in two to four sentences. "What are we trying to do here?", a naming scheme that will cause confusion later, or a simpler shape for the whole change. Approach concerns tied to one line can sit inline instead. The approval or changes-requested state, and any one-line approval, are the user's to write when they submit.
 
 ## Punctuation and spelling
 

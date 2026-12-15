@@ -15,11 +15,10 @@ description: >-
   This is the opposite of pr-feedback, which reads the comments left on
   the USER'S OWN PR rather than producing a review of someone else's. For a
   status sweep across many PRs rather than a deep look at one, that's pr-board.
-  Always ends with a severity-ranked file/line list of review comments in chat,
-  marking the ones to hold the PR on, and the same comments as post-ready drafts
-  in a tuicr PR session, so it also covers "give me comments I can leave on that
-  PR". Does NOT push, comment, or approve on GitHub; the user submits the drafts
-  from tuicr.
+  Always ends with a file/line list of suggested review comments in chat, marking
+  the ones to hold the PR on, and opens the PR in Chonk for the user to write
+  them, so it also covers "give me comments I can leave on that PR". Does NOT
+  push, comment, or approve on GitHub; the user submits the review from Chonk.
 ---
 
 # PR review
@@ -158,7 +157,7 @@ and the corroboration list.
 
 ## Step 5: Consolidate the findings into PR comments
 
-Step 4's report is organised for **reading**. This step produces the second artifact, organised for **posting**. It holds one deduplicated comment per issue, each anchored to a file and line, in two places. The chat list is the severity-ranked record of every comment. The tuicr PR session holds the same comments as post-ready drafts. Both artifacts ship, in this order, every time.
+Step 4's report is organised for **reading**. This step produces the second artifact, organised for **posting**. It is a chat list with one deduplicated comment per issue, each anchored to a file and line. The user works down it with the PR open in Chonk, writing the comments they agree with. Both artifacts ship, in this order, every time.
 
 `code-review` keeps its axes separate and forbids merging or reranking them, and
 Step 4's report stays exactly as it is. This step reads that report and builds a
@@ -181,7 +180,7 @@ Then group by where GitHub can put them:
   important findings, so they get their own group rather than being dropped for
   want of a line to hang on.
 
-Each chat entry is `file:line` and a severity, marked `hold` where you would hold the PR on it, then the comment body. Draft every body against `comment-style.md` in this skill's directory. The body is the text the author reads, so it carries no severity. Within each group, worst first.
+Open the list with one line naming the entries to hold the PR on. Number the entries. Each is `file:line` and a severity, marked `hold` where you would hold the PR on it, then the comment body in its own four-backtick code block so it copies cleanly. Draft every body against `comment-style.md` in this skill's directory. The body is the text the author reads, so it carries no severity. Group inline comments by file, in the order `gh pr diff <number> --name-only` gives, and by line within a file, so the list follows the diff. Put top-level comments worst first.
 
 UI findings become comments like any other. Each one's chat entry also carries the screenshot path, and its body leaves the path out, since a local path means nothing on GitHub.
 
@@ -194,7 +193,7 @@ exactly once, or is dropped with a one-line reason. A corroborated finding
 collapses into a single entry carrying the strongest evidence from each axis
 that raised it.
 
-**Publish to tuicr** once the list is complete. Run the `tuicr-notes` skill in PR mode, with `--pr <number>`. Each inline comment goes in as its body alone, and each top-level comment goes in as a review-level draft. Then tell the user to edit or delete drafts in tuicr and run `:submit` when they are ready. When the UI axis took screenshots, also name the screenshot folder, so the user can drag the images into the posted comments on GitHub after `:submit`.
+**Open the PR in Chonk** once the list is complete, with `open "chonk://open-url/<pr-url>"`, outside the sandbox. Then tell the user to write the comments they want in the PR's Changes tab and submit with **Review**. Top-level comments go in the review summary. `chonk agent` threads stay local and never reach the PR, so the chat list is the only handover. If the link fails, give the user the PR URL. When the UI axis took screenshots, also name the screenshot folder, so the user can drag the images into the posted comments on GitHub.
 
 Close with the caveats the user needs before posting in their own name: any axis
 that did not run (a failed or skipped Codex leaves every finding as one model's
@@ -210,12 +209,11 @@ anything.
 Finally, offer to put the worktree back where it was:
 `git checkout <recorded-branch>` (and `git stash pop` if you stashed in Step 2).
 Leave the worktree as you found it unless the user wants to keep exploring the PR.
-The drafts live in tuicr's store rather than this checkout, and `tuicr pr <number>` reopens them from any checkout of the repo. They are tied to the PR's head commit, so tell the user to `:submit` before the author pushes again. After a push, `tuicr pr <number>` opens a new session, and drafts on changed files do not carry over.
 In a review worktree there is nothing to restore. Exiting the session removes the worktree and its workspace. If you applied fixes there, tell the user the watcher will keep the worktree, so they push or discard the fixes and then run `git worktree remove <path>` from the main checkout and close the workspace.
 
 ## Notes
 
-- **Never write to GitHub.** No `gh pr comment`, no `gh pr review`, no approve or request-changes, no push. This skill reviews locally and reports; posting the review back is a separate, explicit request. Step 5's comments are post-ready drafts on purpose, and the user submits them from tuicr in their own name. Hand over the drafts and stop there.
+- **Never write to GitHub.** No `gh pr comment`, no `gh pr review`, no approve or request-changes, no push. This skill reviews locally and reports; posting the review back is a separate, explicit request. Step 5's comments are suggestions, and the user writes and submits their own from Chonk. Hand over the list and stop there.
 - **Bots are excluded by design**, because dependabot/renovate PRs are not what a
   full review is for. If the user explicitly wants one reviewed, take the number
   directly (Step 2) rather than going through discovery.
