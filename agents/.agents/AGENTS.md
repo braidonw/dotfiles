@@ -181,3 +181,16 @@ Non-negotiables, in force even before the skill loads:
 - Units live in names (`timeout_ms`, `amount_cents`); predicates end in `?` and never start with `is_`.
 - Prefer deep modules with small public surfaces. A context module is its domain's front door, and internal-only functions are `defp`.
 - Integration tests through the context's public functions over unit tests; real DB via the sandbox and factories, Mox only at true external boundaries.
+
+# Rust
+
+Before writing, editing, or refactoring any Rust code, load the `rust-style` skill and follow its reference files. Project instruction files (AGENTS.md or CLAUDE.md) override it where they conflict.
+
+Non-negotiables, in force even before the skill loads:
+
+- A panic means a bug. Everything else is a `Result`, and `expect("...")` says why the value must be there.
+- No silent failures. Discarding an error (`let _ =`, `.ok()`, `unwrap_or_default()`) needs a one-line reason beside it.
+- No `_ =>` arms on our own enums.
+- Every spawned task has an owner that checks its result. Nothing restarts a panicked task, so "let it crash" does not apply.
+- Never weaken a test, snapshot or lint to make it pass.
+- Rules that only fit one project go in that project's repo, not in the skill.
