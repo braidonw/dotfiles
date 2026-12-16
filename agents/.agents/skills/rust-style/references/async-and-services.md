@@ -12,7 +12,6 @@ Everything here compiles when it is wrong. A synchronous CLI avoids all of it, s
 6. Bound everything that can grow
 7. axum handlers and errors
 8. SQL
-9. Tauri commands
 
 ---
 
@@ -20,7 +19,7 @@ Everything here compiles when it is wrong. A synchronous CLI avoids all of it, s
 
 A future can be dropped at any `.await`, and the code after that point never runs. `select!`, `timeout`, `try_join!`, `abort` and an HTTP client disconnecting all do this.
 
-- **At each `.await`, ask what is half done if the function stops here.** If the answer is bad, put the steps in one database transaction, or run them in a task that a disconnect cannot drop.
+- **At each `.await`, ask what is half done if the function stops here.** If the answer is bad, run the steps in a task that a disconnect cannot drop.
 - **`select!` in a loop takes only cancel-safe branches.** `recv`, `accept` and `changed` are safe. `read_exact`, `read_to_end`, `write_all` and `send` can lose data. For a channel, await `reserve()` and send on the permit. Create a long future outside the loop, pin it and poll `&mut fut`.
 - **`try_join!` drops its siblings on the first error.** Use `join!` and check each result when every branch must finish.
 
@@ -58,7 +57,7 @@ Use `std::sync::Mutex` inside a struct, and lock it only in non-async methods. A
 
 ## 5. Blocking work
 
-Code between two `.await`s should run for no more than about 100 microseconds. rusqlite, `std::fs`, password hashing, compression and large JSON all exceed that.
+Code between two `.await`s should run for no more than about 100 microseconds. Synchronous database drivers, `std::fs`, password hashing, compression and large JSON all exceed that.
 
 - **Blocking I/O**: `spawn_blocking`.
 - **Heavy CPU work**: rayon, or `spawn_blocking` behind a semaphore.
@@ -92,14 +91,6 @@ Handlers are thin. Parse the input, call one domain function, build the response
 - **Home**: queries are named functions in the module that owns the table. Handlers, commands and jobs call those functions.
 - **Input**: bind every value. Never build SQL from input with `format!`.
 - **Compile-time checks**: follow the project on `query!` or the runtime API. With the runtime API, every query runs in a test against a migrated database.
-- **Transactions**: the public function that owns the operation owns the transaction. Inner functions take `&mut SqliteConnection` or `&mut PgConnection`. Returning early with `?` is safe, because dropping the transaction rolls it back.
-- **External calls**: none while a transaction is open. It would hold a connection and locks for someone else's latency.
 - **Presence**: `fetch_one` when the row must exist, and `fetch_optional` when absence is an outcome. A `NOT NULL` column maps to `T`, never `Option<T>`.
 - **Constraints**: let the database enforce uniqueness. Turn the violation you expect into a domain variant in the query function and pass the rest on.
 - **Round trips**: one query beats a query per row.
-
-## 9. Tauri commands
-
-- A command returns `Result<T, E>` where `E` is one serialisable error type. The user sees nothing when a command panics.
-- Commands are the boundary, like handlers. Keep typed errors until here, then log the chain and send the frontend something it can act on.
-- A non-async command runs on the main thread and freezes the window while it works. Make slow commands async, and apply section 5 inside them.

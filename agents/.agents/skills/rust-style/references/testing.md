@@ -13,7 +13,7 @@ Run the new test without the fix and read the failure. A test that never failed 
 ## 3. Integration over unit
 
 - **HTTP**: send requests through the router with `tower::ServiceExt::oneshot`, so extractors, middleware and error mapping all run.
-- **Database**: `#[sqlx::test]` gives each test its own migrated database. For rusqlite, run the production migrations on an in-memory or temporary database.
+- **Database**: `#[sqlx::test]` gives each test its own migrated database. Otherwise, run the production migrations on a temporary database.
 - **External APIs**: a local fake HTTP server. It tests the real client, timeouts and error handling included.
 - **Unit tests**: for self-contained logic with real complexity, such as a parser, money arithmetic or a state machine. They sit in `mod tests` beside the code. Consider proptest when there is a round trip or an invariant.
 

@@ -4,8 +4,7 @@ description: >-
   House rules for WRITING Rust. Load this BEFORE writing, editing or
   refactoring any Rust code (.rs, Cargo.toml, clippy.toml), even for small
   edits and even when the user never says "Rust": CLIs, axum and tokio
-  services, sqlx or rusqlite code, Tauri backends, tests, and lint setup for a
-  new crate.
+  services, SQL queries, tests, and lint setup for a new crate.
 ---
 
 # Rust Style
@@ -22,7 +21,7 @@ The single source of truth for how Rust gets written across this user's projects
 ## Reference files
 
 - `references/style-and-idioms.md`: panics and errors, control flow, types, modules, code that compiles but means something else. Read this for any Rust work.
-- `references/async-and-services.md`: cancellation, tasks, locks, blocking work, bounds, axum, SQL, Tauri commands. Read this before writing an `async fn`, an HTTP handler, a query or a Tauri command.
+- `references/async-and-services.md`: cancellation, tasks, locks, blocking work, bounds, axum, SQL. Read this before writing an `async fn`, an HTTP handler or a query.
 - `references/testing.md`: what a test must prove, where it lives, and never weakening a check. Read this before adding or changing a test.
 - `references/lints.md`: the `[lints]` block and `clippy.toml`. Read this when creating a crate or changing lint config.
 
