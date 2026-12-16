@@ -20,17 +20,17 @@ Review feedback is a claim about the code, not an instruction. Verify it, then a
    - **Dismiss**: wrong, already handled, or contrary to a documented convention. Give a one-line technical reason.
    - **Ask the user**: it contradicts a decision the user already made, or it is an architecture or product call. Stop and raise it rather than applying it.
    - **Can't verify**: say what would verify it (a run, prod data, access) and ask whether to proceed.
-6. **Publish to Chonk** when you are triaging a `diff-review` report for the user, rather than as a sub-agent briefed to report back. Before fixing anything, publish every finding through the `chonk-notes` skill against the review's fixed point. Each thread reads `<Disposition>: <finding>. <reasoning>`, with the disposition one of `Fix`, `Dismiss`, `Ask the user` or `Can't verify`. Reply `Fixed: <what changed>` on the thread as each fix lands.
-7. **Fix in order.** Blocking issues (breakage, security) first, then simple fixes, then complex ones. Verify each fix before starting the next.
+6. **Publish to Chonk** when you are triaging a `diff-review` report for the user, rather than as a sub-agent briefed to report back. Before fixing anything, publish every finding through the `chonk-notes` skill against the review's fixed point. A re-review publishes to the same Chonk review, whose base stays at the original fixed point. Each thread reads `<Disposition>: <finding>. <reasoning>`, with the disposition one of `Fix`, `Dismiss`, `Ask the user` or `Can't verify`. Reply `Fixed: <what changed>` on the thread as each fix lands.
+7. **Fix in order.** When "Re-reviewing fixes" below applies, set the review point first. Blocking issues (breakage, security) first, then simple fixes, then complex ones. Verify each fix before starting the next.
 8. **Re-review the fixes** as below.
 9. **Report** what was fixed, what was dismissed with its reason, and what is waiting on the user.
 
 ## Re-reviewing fixes
 
-Code written to answer a finding gets less scrutiny than the original change, so a fresh reviewer reads it. This applies when you own the code, not when you are briefed to report back. Skip it when every fix is wording, naming or comments.
+Code written to answer a finding gets less scrutiny than the original change, so a fresh reviewer reads it. This applies to a reviewer's findings on code you own. Skip it when you are briefed to report back, when every fix is wording, naming or comments, or when the comments are the user's own in Chonk, since the user is reading those fixes.
 
 1. **Before the first fix**, commit any of your own outstanding work and note `git rev-parse HEAD`. That SHA is the **review point**.
-2. **Commit the fixes**, then spawn a fresh `review` agent. Give it the review point and ask for `diff-review` in fixes mode. Leave out what the findings were and how you fixed them.
+2. **Commit the fixes**, then spawn a fresh `review` agent. Give it the review point and ask for `diff-review` in fixes mode. In a harness with no such agent, run it yourself. Leave out what the findings were and how you fixed them.
 3. **Triage what it returns** with the steps above. If that leads to new fixes, note a new review point first, commit them, and re-review once more.
 
 Two re-reviews is the cap. After the second, apply what is settled and name the commits no reviewer has seen.

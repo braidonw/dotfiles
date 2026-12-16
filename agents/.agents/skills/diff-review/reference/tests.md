@@ -1,6 +1,6 @@
 # Tests baseline
 
-Judge from the diff alone, without booting the project. Flake is a pattern in the test source. Coverage is a map from each new behaviour to the test that exercises it. Every item is a judgement call, and a documented repo standard overrides it.
+Judge from the diff alone, without booting the project. Flake is a pattern in the test source. Coverage is a map from each new behaviour to the test that exercises it.
 
 For Elixir, read `~/.agents/skills/elixir-style/references/testing.md` first. It owns what good coverage and good assertions look like, and it wins where the two disagree. The items below are written for ExUnit, and the names carry to other stacks.
 

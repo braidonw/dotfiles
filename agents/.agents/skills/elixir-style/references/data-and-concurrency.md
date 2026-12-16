@@ -24,10 +24,10 @@ Read every write path as if two actors hit the same row at once, each holding th
 
 - **Stale-struct guard**: a state check (published? closed? still a draft?) reads the struct the caller passed in. → re-read the row under a lock inside the transaction, or fold the check into a conditional update.
 - **Repeatable one-shot transition**: a transition meant to happen once (close, publish, approve) runs again and overwrites the first timestamp. → `update_all` with `where: is_nil(...)`, and return an error when no row matched.
-- **Read-modify-write without a lock**: a value is read, changed in Elixir and written back, so a concurrent change is lost. → `lock: "FOR UPDATE"`, or an atomic `update_all`.
+- **Read-modify-write without a lock**: a value is read, changed in Elixir and written back, so a concurrent change is lost. → read with `lock: "FOR UPDATE"` and write inside one `Repo.transact`, or use an atomic `update_all`. A row lock ends with its transaction.
 - **Unguarded concurrent edits**: two people can edit the same record, with no `lock_version` and no stated choice. → `Ecto.Changeset.optimistic_lock/3`, or a comment recording last-write-wins as deliberate.
 - **Job acts on a stale read**: a job reads a row early, a person changes it while the job runs, and the job acts on the old value. → make the decision and its write one atomic step against the stored row. For a side effect that cannot be undone, such as a sent message, claim the row before the side effect runs. Queuing a follow-up job does not undo what the stale one did.
-- **Job uniqueness drops a save**: a `unique` rule discards a new job because one is already executing, so a save made during the run never gets its own. → leave `executing` out of the unique states, or schedule a follow-up on conflict.
+- **Job uniqueness drops a save**: a `unique` rule discards a new job because one is already executing, so a save made during the run never gets its own. → leave `executing` out of the unique states, or schedule a follow-up on conflict. Uniqueness controls inserting, not running, so without `executing` two runs can overlap. Make the worker safe for that, or serialise it with a queue limit.
 
 **The losing tab recovers:**
 
@@ -47,12 +47,13 @@ Read every write path as if two actors hit the same row at once, each holding th
 
 Skip this section when the project runs `excellent_migrations` or equivalent Credo checks.
 
-- **Non-concurrent index**: `create index` blocks writes for the whole build. → `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true`.
-- **`NOT NULL` on an existing column**: a full scan under lock. → add nullable, backfill, then constrain.
+- **Non-concurrent index**: `create index` blocks writes for the whole build. → `concurrently: true` with `@disable_ddl_transaction true`, plus the lock advice below.
+- **Migration lock held by a long migration**: Ecto locks `schema_migrations` while a migration runs, which blocks a concurrent index build and is held through a long backfill. → set `migration_lock: :pg_advisory_lock` on the repo, or `@disable_migration_lock true` when only one node ever runs migrations.
+- **`NOT NULL` on an existing column**: a full scan under an exclusive lock. → backfill, add `CHECK (col IS NOT NULL)` with `validate: false`, validate it in a later migration, then set `NOT NULL` and drop the check. Postgres 12 and later skips the scan when a validated check proves it.
 - **Foreign key or check constraint validated in place**: the validation scans and locks the table. → add with `validate: false`, validate in a later migration.
 - **Rename or drop while old code still runs**: the running version breaks as soon as the schema changes. → rename in the schema only with `source:`, or add, backfill and drop across deploys. Drop a column only after it has left the Ecto schema.
 - **Column type change**: usually rewrites the table. → new column, write both, backfill, switch reads, drop the old one.
-- **Backfill in the migration transaction, or unthrottled**: holds row locks throughout, or spikes the database. → its own file with `@disable_ddl_transaction true`, in keyset batches with a pause between them.
+- **Backfill in the migration transaction, or unthrottled**: holds row locks throughout, or spikes the database. → its own file with `@disable_ddl_transaction true` and the lock advice above, in keyset batches with a pause between them.
 - **Live schema module in a data migration**: the schema drifts from the table and breaks later runs. → raw SQL, or a snapshot schema inside the migration.
 - **`json` column**: has no equality operator, which breaks `DISTINCT`. → `jsonb`.
 

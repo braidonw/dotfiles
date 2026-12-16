@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Runs a Codex code review of the current branch via the Codex CLI.
-# Usage: codex_review.sh [--base <ref>] [--model <model>] [--focus "<text>"]
+# Usage: codex_review.sh [--base <ref>] [--model <model>] [--focus "<text>"] [--committed] [-- <path>...]
+# --committed leaves uncommitted work out. Paths limit the review.
 # The base may be a branch name, a tag, a SHA, or HEAD~5.
 # Prints the review to stdout and saves it next to the prompt in a temp dir.
 #
@@ -16,12 +17,16 @@ set -euo pipefail
 BASE="main"
 MODEL="gpt-5.6-sol"
 FOCUS=""
+COMMITTED=""
+PATHS=(--)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --base) BASE="$2"; shift 2 ;;
     --model) MODEL="$2"; shift 2 ;;
     --focus) FOCUS="$2"; shift 2 ;;
+    --committed) COMMITTED=1; shift ;;
+    --) shift; PATHS+=("$@"); break ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -65,16 +70,24 @@ DIFF_FILE="$WORKDIR/branch.diff"
 PROMPT_FILE="$WORKDIR/prompt.md"
 REVIEW_FILE="$WORKDIR/review.md"
 
-git diff "$MERGE_BASE" > "$DIFF_FILE"
+DIFF_ARGS=("$MERGE_BASE")
+UNTRACKED=""
+if [[ -n "$COMMITTED" ]]; then
+  DIFF_ARGS+=(HEAD)
+else
+  UNTRACKED="$(git ls-files --others --exclude-standard "${PATHS[@]}")"
+fi
+DIFF_ARGS+=("${PATHS[@]}")
+
+git diff "${DIFF_ARGS[@]}" > "$DIFF_FILE"
 DIFF_BYTES="$(wc -c < "$DIFF_FILE" | tr -d ' ')"
-if [[ "$DIFF_BYTES" -eq 0 ]]; then
+if [[ "$DIFF_BYTES" -eq 0 && -z "$UNTRACKED" ]]; then
   echo "No changes between $BASE_REF (merge-base $MERGE_BASE) and the working tree." >&2
   exit 3
 fi
 
 COMMITS="$(git log --oneline "$MERGE_BASE..HEAD")"
-DIFF_STAT="$(git diff --stat "$MERGE_BASE")"
-UNTRACKED="$(git ls-files --others --exclude-standard)"
+DIFF_STAT="$(git diff --stat "${DIFF_ARGS[@]}")"
 
 {
   cat <<EOF
@@ -106,7 +119,7 @@ EOF
 
 The diff is too large to inline ($DIFF_BYTES bytes). Read it yourself in
 chunks with your bash tool, e.g.:
-  git diff $MERGE_BASE -- <path>
+  git diff ${DIFF_ARGS[0]}${COMMITTED:+ HEAD} -- <path>
 Review every file listed in the diff stat above; do not skip any.
 EOF
   fi

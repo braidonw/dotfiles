@@ -9,6 +9,6 @@ Use /tdd where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Work on a branch. From the default branch, create one first. Commit as you go, and include only files you changed for this work. Pushing is the user's call.
+Work on a branch. From the default branch, create one first. Note `git rev-parse HEAD` as the fixed point before your first commit. Commit as you go, and include only files you changed for this work. Pushing is the user's call.
 
-Once done, use /diff-review to review the work, then settle and re-review the fixes with the receiving-code-review skill.
+Once done, have a fresh `review` agent run the diff-review skill from that fixed point, with the spec or ticket. In a harness with no such agent, run the skill yourself. Triage what it returns with the receiving-code-review skill.

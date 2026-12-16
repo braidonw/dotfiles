@@ -82,7 +82,8 @@ against every relevant rule:
   naming for intent.
 - **`~/.agents/skills/elixir-style/references/data-and-concurrency.md`**:
   concurrent writers, transactions, migrations, retired enum values, query
-  performance, LiveView assigns.
+  performance, LiveView assigns. Its LiveView state section always belongs to
+  this skill, even when another axis covers the rest of the file.
 - **`~/.agents/skills/elixir-style/references/testing.md`** — when the change
   includes or affects tests: coverage that matters (happy + error + edges),
   tests that actually assert something, integration over unit, and removing
@@ -93,8 +94,7 @@ three; read `data-and-concurrency.md` whenever the change touches a migration, a
 write path, an Oban worker, a LiveView or a value removed from an allowed list;
 read `testing.md` whenever the change touches `_test.exs` files or
 adds logic that ought to be tested. When the caller says another axis covers an
-area, leave that area out. Section 7, LiveView state, always stays with this
-skill. Many rules have a specific rationale
+area, leave that area out. Many rules have a specific rationale
 and a "preferred vs not preferred" example you should mirror in your finding.
 
 Judgement over rule-matching: these are guidelines, not a linter. If a rule

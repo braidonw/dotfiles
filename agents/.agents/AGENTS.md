@@ -15,9 +15,9 @@ Rules of thumb:
 - In the main session, delegate PR descriptions, handovers and docs to `write`, including the drafting step inside `stacked-delivery`. Delegate Linear issue bodies to `brief`, including the drafting steps inside `to-spec`, `to-tickets` and `triage`. Pass the agent the template and the facts. Check its draft, then do the file write or Linear call yourself.
 - Before delegating to `implement`, record the fixed point with `git rev-parse HEAD`. The agent commits its work to the branch and never pushes. When it reports back, spawn a `review` agent in a new session with that fixed point and the plan or spec location. Never run the review inside the implementer's context or inline in the main session. `chore` work skips this.
 - Triage every review in the main session with the `receiving-code-review` skill: fix real findings (directly if trivial, otherwise re-delegate), dismiss the rest with a one-line reason, and include the outcome in the report to me.
-- Commit review fixes, then have a fresh `review` agent re-review only those commits, as `receiving-code-review` describes. Do this at most twice. Skip it when the fixes are only wording, naming or comments.
+- Commit review fixes, then have them re-reviewed as `receiving-code-review` describes.
 - Review the agent's report and diff in the main session before declaring work done; final judgement stays with the main session. If an agent reports a plan conflict, resolve it in the main session and re-delegate.
-- Independent tasks from one plan can go to multiple agents in parallel.
+- Independent tasks from one plan can go to multiple agents in parallel. Give each `implement` agent its own worktree, since they commit.
 
 # Advisor checkpoints
 

@@ -1,9 +1,6 @@
 # Smell baseline
 
-Fowler code smells (_Refactoring_, ch.3). Two rules bind them:
-
-- **The repo overrides.** A documented repo standard always wins. Where it endorses something listed here, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation.
+Fowler code smells (_Refactoring_, ch.3). Report each as a possibility ("possible Feature Envy").
 
 Each reads *what it is* → *how to fix*:
 

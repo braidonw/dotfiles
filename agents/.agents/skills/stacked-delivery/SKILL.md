@@ -122,6 +122,5 @@ directory) so it can't be committed accidentally.
   The user reviews locally, publishes the stack through `/open-prs` and pushes the wip branch themselves.
 - Never delete the wip branch; it's the reference the split is checked
   against and the fallback if the split goes wrong.
-- Don't start Phase C before a clean (or user-accepted) Phase B pass —
-  fixing findings after the split means re-cutting every branch above the
+- Don't start Phase C before Phase B is finished. Fixing findings after the split means re-cutting every branch above the
   fix.
