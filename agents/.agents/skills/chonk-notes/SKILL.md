@@ -1,6 +1,6 @@
 ---
 name: chonk-notes
-description: "Chonk notes: publish review findings as threads in the user's Chonk review of local changes, and address the comments the user leaves there. Use when receiving-code-review reaches its Chonk step, or when the user asks to address, read or go through their Chonk comments."
+description: "Chonk notes: publish review findings as threads in the user's Chonk review of local changes, and address the comments the user leaves there. Use when receiving-code-review reaches its Chonk step, when opening local changes in Chonk for the user, or when the user asks to address, read or go through their Chonk comments."
 ---
 
 Chonk is the desktop app the user reviews diffs in. Agents reach it through `chonk agent`. Read `chonk agent --help` and `chonk agent post --help` for the commands and the JSON shapes. This skill holds the workflow around them.
@@ -13,6 +13,7 @@ Chonk is the desktop app the user reviews diffs in. Agents reach it through `cho
 
 1. Run `chonk review <worktree-root>`. It starts the app if needed and shows that worktree's diff.
 2. Run `chonk agent threads` and read the `Review base:` line. When you have a fixed point, compare the base with `git merge-base <fixed-point> HEAD`. If they differ, ask the user to pick the right base in Chonk, then read it again.
+3. Start the listener, as below, whether or not you have findings to publish.
 
 If a command fails, say in one line that Chonk failed, with the error. The chat report carries the findings alone. Exit code 137 with no output means Santa blocked the binary.
 
@@ -29,7 +30,7 @@ Completion criterion: every finding has a thread number.
 
 ## Listen
 
-After publishing, run `chonk agent listen` in the background. Each time it returns, start its `Next:` command in the background before doing anything else, then handle what it printed. Stop when the user says the review is finished.
+Every time you open local changes in Chonk, run `chonk agent listen` in the background from that worktree, unless your listener for it is already running. A PR opened in Chonk gets no listener, because its comments go to GitHub. Each time it returns, start its `Next:` command in the background before doing anything else, then handle what it printed. Stop when the user says the review is finished.
 
 ## Address the user's comments
 
