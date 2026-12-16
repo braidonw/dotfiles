@@ -86,7 +86,7 @@ if [[ "$DIFF_BYTES" -eq 0 && -z "$UNTRACKED" ]]; then
   exit 3
 fi
 
-COMMITS="$(git log --oneline "$MERGE_BASE..HEAD")"
+COMMITS="$(git log --oneline "$MERGE_BASE..HEAD" "${PATHS[@]}")"
 DIFF_STAT="$(git diff --stat "${DIFF_ARGS[@]}")"
 
 {
@@ -170,6 +170,10 @@ Order findings by severity. If you found nothing worth raising, write
 
 One short paragraph: overall assessment and whether you would merge this.
 EOF
+
+  if [[ -n "$COMMITTED" ]]; then
+    printf '\n## Committed work only\n\nThe working tree may hold unrelated uncommitted edits. Read files with `git show HEAD:<path>` and search with `git grep <pattern> HEAD`, not from disk.\n'
+  fi
 
   if [[ -n "$FOCUS" ]]; then
     printf '\n## Additional reviewer focus requested by the author\n\n%s\n' "$FOCUS"
