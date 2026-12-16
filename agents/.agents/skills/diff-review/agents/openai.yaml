@@ -1,0 +1,3 @@
+interface:
+  display_name: "Diff Review"
+  short_description: "Review a diff along separate axes"

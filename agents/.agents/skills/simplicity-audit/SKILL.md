@@ -46,4 +46,4 @@ Past 20 findings, save the full list to the scratchpad and show the top 5 plus t
 
 ## Boundaries
 
-Over-engineering and complexity only. Correctness bugs, security holes and performance belong to `code-review`. Module deepening belongs to `improve-codebase-architecture`.
+Over-engineering and complexity only. Correctness bugs, security holes and performance belong to `diff-review`. Module deepening belongs to `improve-codebase-architecture`.

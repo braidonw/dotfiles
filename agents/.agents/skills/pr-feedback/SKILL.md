@@ -11,7 +11,7 @@ description: >-
   review feedback". Defaults to the PR open on the current branch; also accepts
   a PR number or URL. The review already exists here and the user is the author
   deciding what to do about it, which is the INVERSE of the review-producing
-  skills (pr-review, code-review, elixir-review) where Claude *is* the reviewer.
+  skills (pr-review, diff-review, elixir-review) where Claude *is* the reviewer.
   Does NOT apply to producing a fresh review of code, nor to posting replies or
   resolving threads on GitHub (this skill never writes back).
 ---

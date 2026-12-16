@@ -25,6 +25,7 @@ The single source of truth for how Elixir gets written across this user's projec
 - `references/style-and-idioms.md`: control flow (nesting, `with`/`else`, error-to-outcome mapping), error-handling philosophy (silent failures, can't-happen errors, bang contracts), pattern matching, naming, module organisation, comments and docs, misc gotchas. Read this for any Elixir work.
 - `references/correctness-and-architecture.md`: Tiger Style operative rules (bounded resources, no catch-alls, failure domains, state ownership), external calls and timeouts, OTP, Ecto, Oban, Phoenix/LiveView, performance, security.
 - `references/maintainability-and-structure.md`: deep modules and context front doors, demoting internal-only functions, duplication judgement, complexity prompts, naming for intent.
+- `references/data-and-concurrency.md`: concurrent writers, transactions and side effects, migration safety and rollback, retired enum values, query performance, LiveView assigns. Read this before writing a migration, a write path, an Oban worker or a LiveView, or before removing a value from an allowed list.
 - `references/testing.md`: coverage that matters, tests that actually assert something, integration over unit, removing redundant tests, hygiene.
 
 ## Related skills

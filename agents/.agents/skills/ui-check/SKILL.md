@@ -1,11 +1,11 @@
 ---
 name: ui-check
-description: "Open the pages a diff changed in the local running app, screenshot them at desktop and mobile, click through what changed, and report visual and behavioural problems. Use when code-review runs its UI axis, when pr-description needs screenshots for a PR, or when the user asks to screenshot or click through changed pages."
+description: "Open the pages a diff changed in the local running app, screenshot them at desktop and mobile, click through what changed, and report visual and behavioural problems. Use when diff-review runs its UI axis, when pr-description needs screenshots for a PR, or when the user asks to screenshot or click through changed pages."
 ---
 
 Look at changed UI in a real browser against the local app. Two modes:
 
-- **Review mode** captures, explores and reports findings. `code-review`'s UI axis runs this mode, and so does a user asking to click through changed pages.
+- **Review mode** captures, explores and reports findings. `diff-review`'s UI axis runs this mode, and so does a user asking to click through changed pages.
 - **Capture mode** captures only and reports the screenshot list. `pr-description` runs this mode, and so does a user asking for screenshots.
 
 Every `ui_server.sh`, `docker` and `playwright-cli` call runs outside the sandbox.

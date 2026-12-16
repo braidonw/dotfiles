@@ -19,7 +19,6 @@
     "grill-me": "off",
     "git-guardrails-claude-code": "off",
     "improve-codebase-architecture": "off",
-    "retro": "off",
     "teach": "off",
     "hunk-review": "off",
     "simplicity-audit": "off",
@@ -99,6 +98,7 @@
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
+  "cleanupPeriodDays": 90,
   "theme": "auto",
   "switchModelsOnFlag": false,
   "remoteControlAtStartup": false,

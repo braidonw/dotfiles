@@ -46,8 +46,8 @@ Whatever the script reports, unavailable (exit 4, fix a login with
 `codex login`) or a genuine failure, show the user the actual error and stop.
 Reviewing the code yourself instead would substitute a Claude opinion for the
 outside one the user asked for. Note this stopping rule is local to this skill,
-where Codex is the whole request. Inside `code-review` the Codex axis is one of
-four and its absence never blocks the other three.
+where Codex is the whole request. Inside `diff-review` the Codex axis is one of
+several and its absence never blocks the others.
 
 ## Step 2: Triage the findings
 

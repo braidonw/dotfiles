@@ -1,6 +1,6 @@
 ---
 name: stacked-delivery
-description: "Workflow for any work whose anticipated diff exceeds one branch (roughly 300+ changed lines or 10+ changed files, or multi-session tasks): build everything on a single wip/ branch, run the code-review skill from a fresh context and fix findings until a clean pass, then split the result into a gh stack of branches of at most ~300 lines and ~10 files each that each pass CI independently, and hand over a description document for the user to submit the PRs from. Use this at the START of the work item (to set up the wip branch) and again at DELIVERY time (review loop + split). Also triggers when the user says 'stacked PRs', 'split this branch/PR up', 'wip branch workflow', or asks to make a diff reviewable. Do NOT use for small tasks that fit in one branch under both caps. Those follow the normal workflow. NEVER pushes or creates PRs; the user does that themselves."
+description: "Workflow for any work whose anticipated diff exceeds one branch (roughly 300+ changed lines or 10+ changed files, or multi-session tasks): build everything on a single wip/ branch, run the diff-review skill from a fresh context, fix the findings and re-review the fixes, then split the result into a gh stack of branches of at most ~300 lines and ~10 files each that each pass CI independently, and hand over a description document for the user to submit the PRs from. Use this at the START of the work item (to set up the wip branch) and again at DELIVERY time (review loop + split). Also triggers when the user says 'stacked PRs', 'split this branch/PR up', 'wip branch workflow', or asks to make a diff reviewable. Do NOT use for small tasks that fit in one branch under both caps. Those follow the normal workflow. NEVER pushes or creates PRs; the user does that themselves."
 ---
 
 # Stacked delivery: wip branch -> review loop -> stacked branches
@@ -26,23 +26,22 @@ on the wip branch is complete:
 
 1. Spawn a fresh `general-purpose` subagent whose prompt contains only: the
    repo path, the wip branch name, the base branch, and the instruction to
-   invoke the `code-review` skill against the base branch as its fixed point,
+   invoke the `diff-review` skill against the base branch as its fixed point,
    and return the aggregated report verbatim as its final output — explicitly telling it NOT to apply any fixes. Give it
    no implementation context, no summary of what the change "should" do
    beyond one neutral sentence.
 2. Back in the main session, triage the returned report and fix the
    confirmed/agreed findings on the wip branch (delegating fixes as usual).
-3. Re-run step 1 in another fresh subagent.
-4. Repeat until a pass comes back with no confirmed findings. Cap at 3
-   iterations — if findings still remain after that, stop and surface the
-   residual list to the user rather than looping.
+3. Re-review the fix commits, at most twice, per "Re-reviewing fixes" in the
+   `receiving-code-review` skill. Surface anything still open after the second
+   to the user.
 
 Findings you reject during triage go in the final handover doc so the user
 can overrule.
 
 ## Phase C — Split into stacked branches
 
-Only after a clean review pass. Keep the wip branch untouched as the
+Only after Phase B is finished. Keep the wip branch untouched as the
 reference (never delete it; the split is validated against it).
 
 **Sizing**: every branch has two caps, ~300 changed lines and ~10 changed files. Split when a branch would pass either one, whichever comes first. Lines are additions plus deletions across everything a reviewer reads, tests included. Generated files (`structure.sql`, lockfiles, snapshots) don't count. Measure with `git diff --numstat <base>...<branch>`.

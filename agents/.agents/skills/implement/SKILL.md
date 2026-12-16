@@ -9,6 +9,6 @@ Use /tdd where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, use /code-review to review the work.
+Work on a branch. From the default branch, create one first. Commit as you go, and include only files you changed for this work. Pushing is the user's call.
 
-Do not commit: leave the work uncommitted on the current branch and present the diff for review. Commit only if explicitly asked.
+Once done, use /diff-review to review the work, then settle and re-review the fixes with the receiving-code-review skill.

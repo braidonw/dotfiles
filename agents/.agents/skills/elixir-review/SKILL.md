@@ -80,14 +80,21 @@ against every relevant rule:
   — deep modules and context front doors, demoting internal-only functions,
   duplicated logic that will drift, overly complex code paths, module cohesion,
   naming for intent.
+- **`~/.agents/skills/elixir-style/references/data-and-concurrency.md`**:
+  concurrent writers, transactions, migrations, retired enum values, query
+  performance, LiveView assigns.
 - **`~/.agents/skills/elixir-style/references/testing.md`** — when the change
   includes or affects tests: coverage that matters (happy + error + edges),
   tests that actually assert something, integration over unit, and removing
   lower-level tests that duplicate integration coverage.
 
 Read the relevant reference files fully before reporting. Always read the first
-three; read `testing.md` whenever the change touches `_test.exs` files or
-adds logic that ought to be tested. Many rules have a specific rationale
+three; read `data-and-concurrency.md` whenever the change touches a migration, a
+write path, an Oban worker, a LiveView or a value removed from an allowed list;
+read `testing.md` whenever the change touches `_test.exs` files or
+adds logic that ought to be tested. When the caller says another axis covers an
+area, leave that area out. Section 7, LiveView state, always stays with this
+skill. Many rules have a specific rationale
 and a "preferred vs not preferred" example you should mirror in your finding.
 
 Judgement over rule-matching: these are guidelines, not a linter. If a rule

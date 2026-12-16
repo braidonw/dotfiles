@@ -3,8 +3,8 @@ name: pr-review
 description: >-
   Produce a fresh review of SOMEONE ELSE'S GitHub pull request: check the PR out
   (inside herdr or Rex, into a throwaway review worktree with its own workspace and a new
-  agent session; otherwise into the current worktree), run the code-review skill
-  against it, and report the findings. The PR gets reviewed on every code-review
+  agent session; otherwise into the current worktree), run the diff-review skill
+  against it, and report the findings. The PR gets reviewed on every diff-review
   axis at once, UI included when it touches pages. Use
   whenever the user wants to review a PR from GitHub: "review PR 7401", "review
   this PR <url>", "run both reviewers on #7380", or discovery asks like "what PRs
@@ -24,9 +24,9 @@ description: >-
 # PR review
 
 Review a pull request off GitHub. This skill is the glue between `gh` and the
-`code-review` skill: it works out which PR, checks its branch out into the
+`diff-review` skill: it works out which PR, checks its branch out into the
 current worktree safely, runs the review against the PR's own base branch, and
-reports back. The review logic itself is not reimplemented here. `code-review`
+reports back. The review logic itself is not reimplemented here. `diff-review`
 owns that, including the Codex axis and how an unavailable Codex is reported.
 
 Two ways in:
@@ -116,13 +116,13 @@ Do not clobber uncommitted work:
    `baseRefName` (usually `main`) is what the review must diff against, not the
    branch the user happened to be on before.
 
-## Step 3: Run code-review against the PR's base
+## Step 3: Run diff-review against the PR's base
 
-Invoke the `code-review` skill now that the PR branch is the
+Invoke the `diff-review` skill now that the PR branch is the
 current branch, and carry it out fully. Two things it would otherwise have to
 ask for, which this step supplies:
 
-- **The fixed point is `baseRefName`.** Pass it explicitly so `code-review` skips
+- **The fixed point is `baseRefName`.** Pass it explicitly so `diff-review` skips
   its "ask the user" branch, and so every axis, Codex included, diffs the same
   range.
 - **The spec comes from the PR.** Resolve it in this order, and pass whatever
@@ -131,7 +131,7 @@ ask for, which this step supplies:
   `~/.agents/skills/setup-braidon-skills/locate.md`; failing that, the PR body
   itself, which is the author's own statement of intent and is a legitimate spec
   for "does the diff do what it claims". If neither resolves, say so and let
-  `code-review` skip the Spec axis.
+  `diff-review` skip the Spec axis.
 
 The Codex axis runs by default. If the user asked to skip it ("no codex",
 "claude only"), pass that through.
@@ -142,7 +142,7 @@ commits since, so focus on what changed", but still run the full review.
 
 ## Step 4: Report the axes
 
-`code-review` produces the aggregated report. Prepend the PR's identity so it is
+`diff-review` produces the aggregated report. Prepend the PR's identity so it is
 clear what was reviewed:
 
 ```
@@ -152,14 +152,14 @@ Base: <baseRefName> | Spec: <issue ref, "PR body", or "none found">
 <if new_activity: one line on what changed since the last review>
 ```
 
-Then the `code-review` output as it stands: the per-axis sections, the summary,
-and the corroboration list.
+Then the `diff-review` output as it stands: the numbered list under its axis
+headings, and the footer.
 
 ## Step 5: Consolidate the findings into PR comments
 
 Step 4's report is organised for **reading**. This step produces the second artifact, organised for **posting**. It is a chat list with one deduplicated comment per issue, each anchored to a file and line. The user works down it with the PR open in Chonk, writing the comments they agree with. Both artifacts ship, in this order, every time.
 
-`code-review` keeps its axes separate and forbids merging or reranking them, and
+`diff-review` keeps its axes separate and forbids merging or reranking them, and
 Step 4's report stays exactly as it is. This step reads that report and builds a
 different thing for a different purpose, so an issue three axes raised becomes
 one comment here while still appearing three times above.
@@ -189,7 +189,8 @@ comment. "This clones the module beside it" and "this author invented something
 odd" call for different responses from the author, and only the first is true.
 
 **Completion criterion**: every finding from every axis appears in the list
-exactly once, or is dropped with a one-line reason. A corroborated finding
+exactly once, or is dropped with a one-line reason. A Keep is dropped, and its
+reason is already in Step 4. A Weigh becomes a question. A corroborated finding
 collapses into a single entry carrying the strongest evidence from each axis
 that raised it.
 
@@ -221,7 +222,6 @@ In a review worktree there is nothing to restore. Exiting the session removes th
   last review. New commits usually matter most, because the code changed, so call
   them out. The bar for "new" is strictly after the timestamp of the user's most
   recent review on that PR.
-- **Any language works.** `code-review` runs a Language axis only for languages
+- **Any language works.** `diff-review` runs a Language axis only for languages
   with a `<language>-review` skill installed, and reports which languages in the
-  diff had no lens. A PR in a language with no skill still gets Standards, Spec
-  and Codex.
+  diff had no lens. A PR in a language with no skill still gets the other axes.
