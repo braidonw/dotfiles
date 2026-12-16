@@ -60,6 +60,10 @@ Before saying something is done, fixed or passing, run the command that proves i
 
 After a sub-agent reports success, read its diff before relaying the claim. When a claim goes beyond what you ran, say it is unverified.
 
+# Chonk
+
+I review local changes in the Chonk app. When you finish new code and any review of it is triaged, request my review through the `chonk-notes` skill. Skip this for trivial edits. After applying my Chonk comments, reply on their threads instead of requesting again. Only the main session requests a review.
+
 # Planning
 
 Before doing any non-trivial work or developing a plan, when there are any areas you are unclear about (an ambiguity in the requirements, a choice between designs, a tradeoff), invoke the `grilling` skill and put the questions to me through it, rather than guessing or asking ad hoc. Fold my answers back into the plan before implementation starts. Re-run grilling as often as needed until you have a clear understanding of the requirements.
